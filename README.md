@@ -45,6 +45,12 @@ To send visitor metadata, create a **visit-scoped Custom Dimension** in Matomo a
 
 **Track Users Without JavaScript** records pageviews using a `<noscript>` image in the theme's `public_body` hook and respects DoNotTrack. When campaign tracking is disabled, it omits all query strings from page and referrer URLs. It does not activate when JavaScript is enabled but the tracker is blocked.
 
+For shared subdomain visits, enable subdomain tracking and set **Shared Cookie
+Domain** to the common parent (e.g. `example.org`), with the same cookie domain and
+Matomo Site ID on each site. **Alias Domains** accepts one hostname per line,
+including wildcards, and uses the same Omeka installation path. Different alias
+paths and visitor linking across unrelated domains require separate configuration.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a pull request or open an issue if you encounter a bug or have a feature request.

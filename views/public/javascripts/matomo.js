@@ -3,16 +3,25 @@ jQuery(document).ready(function () {
     if (!config) {
         return;
     }
-    var domain = document.domain; // TODO: temp solution
-    var url = new URL(window.location.href); // TODO: temp solution
-    var domainAndPath = `${url.hostname}/${url.pathname.split('/').filter(Boolean)[0] || ''}`;
+    var domain = window.location.hostname;
 
     // <!-- Matomo -->
     var _paq = window._paq = window._paq || [];
     /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
-    if(config.trackingAllSubdomains) { _paq.push(["setCookieDomain", "*." + domain]); };                       // tracking-all-subdomains
+    if (config.trackingAllSubdomains && config.trackingCookieDomain) {
+        var cookieHost = config.trackingCookieDomain.slice(1);
+        if (domain === cookieHost || domain.endsWith('.' + cookieHost)) {
+            _paq.push(['setCookieDomain', config.trackingCookieDomain]);
+        }
+    }
     if(config.trackingGroupByDomain) { _paq.push(["setDocumentTitle", domain + "/" + document.title]); };      // tracking-group-by-domain
-    if(config.trackingAllAliases) { _paq.push(["setDomains", ["*." + domainAndPath]]);};                       // tracking-all-aliases
+    if (config.trackingAllAliases) {
+        var domains = [domain + config.sitePath];
+        config.trackingAliasDomains.forEach(function (alias) {
+            domains.push(alias + config.sitePath);
+        });
+        _paq.push(['setDomains', domains]);
+    }
     if(config.trackingDoNotTrack) { _paq.push(["setDoNotTrack", true]); };                                     // tracking-do-not-track
     if(config.trackingDisableCookies) { _paq.push(["disableCookies"]); };                                      // tracking-do-not-track
     if(config.trackingRequireConsentForCampaignTracking) { _paq.push(["disableCampaignParameters"]); };        // tracking-require-consent-for-campaign-tracking

@@ -76,6 +76,9 @@ class MatomoPlugin extends Omeka_Plugin_AbstractPlugin
         ] as $option) {
             $config[$option] = (bool) get_option($option);
         }
+        $config['sitePath'] = public_url('/');
+        $config['trackingAliasDomains'] = $config['trackingAliasDomains'] === ''
+            ? [] : explode("\n", $config['trackingAliasDomains']);
 
         $json = json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         if ($json === false) {
@@ -133,6 +136,8 @@ class MatomoPlugin extends Omeka_Plugin_AbstractPlugin
             'trackingCampaignKeywordKey' => 'tracking-campaign-keyword-key',
             'trackingCustomDimensionId' => 'tracking-custom-dimension-id',
             'trackingCustomDimensionValue' => 'tracking-custom-dimension-value',
+            'trackingCookieDomain' => 'tracking-cookie-domain',
+            'trackingAliasDomains' => 'tracking-alias-domains',
         ] as $option => $field) {
             $value = $post === null ? (get_option($option) ?? '') : ($post[$field] ?? '');
             if ((!is_string($value) && !is_int($value)) || !preg_match('//u', (string) $value)) {
@@ -150,7 +155,39 @@ class MatomoPlugin extends Omeka_Plugin_AbstractPlugin
             throw new Omeka_Validate_Exception(__('Enter both a Custom Dimension ID and value, or leave both blank.'));
         }
         $options['trackingCustomDimensionId'] = $id === '' ? null : (int) $id;
+
+        if ($options['trackingCookieDomain'] !== '') {
+            $domain = $this->normalizeTrackingDomain($options['trackingCookieDomain']);
+            if (filter_var(ltrim($domain, '.'), FILTER_VALIDATE_IP)) {
+                throw new Omeka_Validate_Exception(__('Shared Cookie Domain must be a DNS domain, not an IP address.'));
+            }
+            $options['trackingCookieDomain'] = '.' . ltrim($domain, '.');
+        }
+        $aliases = $options['trackingAliasDomains'] === '' ? []
+            : preg_split('/\s+/', $options['trackingAliasDomains']);
+        $aliases = array_map([$this, 'normalizeTrackingDomain'], $aliases);
+        $options['trackingAliasDomains'] = implode("\n", array_unique($aliases));
         return $options;
+    }
+
+    /**
+     * Accept exact hostnames or a leading wildcard, without URLs or page paths.
+     */
+    private function normalizeTrackingDomain(string $domain): string
+    {
+        $domain = strtolower($domain);
+        if (substr($domain, 0, 2) === '*.') {
+            $domain = substr($domain, 1);
+        }
+        $host = substr($domain, 0, 1) === '.' ? substr($domain, 1) : $domain;
+        if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+            || substr($host, -1) === '.'
+            || ($domain !== $host && filter_var($host, FILTER_VALIDATE_IP))) {
+            throw new Omeka_Validate_Exception(__(
+                'Enter domain names without a scheme, port, or path, for example example.org or *.example.org.'
+            ));
+        }
+        return $domain;
     }
 
     /**

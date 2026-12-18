@@ -1,5 +1,4 @@
 <?php
-    $siteTitle = option('site_title');
     $domain = parse_url(absolute_url('/'), PHP_URL_HOST);
     $view = get_view();
 
@@ -51,10 +50,20 @@
         </div>
         <div class="inputs five columns omega">
             <p class="explanation">
-                <?php echo __('Track visitors across all subdomains of %s </br>', $siteTitle); ?>
-                <?php echo __('So if one visitor visits x.%s and y.%s, they will be counted as a unique visitor.', $domain, $domain); ?>
+                <?php echo __('Share visitor cookies across subdomains using the Shared Cookie Domain below. All sites must use the same Matomo Site ID and cookie domain.'); ?>
             </p>
             <?php echo $view->formCheckbox('tracking-all-subdomains', true, null, $trackingAllSubdomains ? [true] : [false]); ?>
+        </div>
+    </div>
+    <div class="tracking-cookie-domain">
+        <div class="two columns alpha">
+            <?php echo $view->formLabel('tracking-cookie-domain', __('Shared Cookie Domain')); ?>
+        </div>
+        <div class="inputs five columns omega">
+            <p class="explanation">
+                <?php echo __('Enter the common parent domain, for example example.org for www.example.org and blog.example.org. Used only when subdomain tracking is enabled. Blank keeps cookies on the current hostname.'); ?>
+            </p>
+            <?php echo $view->formText('tracking-cookie-domain', get_option('trackingCookieDomain')); ?>
         </div>
     </div>
     <div class="tracking-group-by-domain">
@@ -76,9 +85,20 @@
         <div class="inputs five columns omega">
             <p class="explanation">
                 <?php echo __('In the "Outlinks" report, hide clicks to known alias URLs of this site</br>'); ?>
-                <?php echo __('So clicks on links to Alias URLs (eg. x.%s) will not be counted as "Outlink".' , $domain); ?>
+                <?php echo __('Use the Alias Domains below to define which hosts belong to this site.'); ?>
             </p>
             <?php echo $view->formCheckbox('tracking-all-aliases', true , null, $trackingAllAliases ? [true] : [false]); ?>
+        </div>
+    </div>
+    <div class="tracking-alias-domains">
+        <div class="two columns alpha">
+            <?php echo $view->formLabel('tracking-alias-domains', __('Alias Domains')); ?>
+        </div>
+        <div class="inputs five columns omega">
+            <p class="explanation">
+                <?php echo __('One hostname per line, for example archive.example.org or *.example.org. Do not include schemes, ports, or paths. The current hostname is included automatically; all aliases use this Omeka installation path. Used only when hiding alias URL clicks is enabled.'); ?>
+            </p>
+            <?php echo $view->formTextarea('tracking-alias-domains', get_option('trackingAliasDomains'), ['rows' => 3]); ?>
         </div>
     </div>
     <div class="tracking-noscript">
